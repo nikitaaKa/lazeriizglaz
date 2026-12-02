@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LASERIIZGLAZ // DECK</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+            font-family: 'Consolas', 'Courier New', monospace;
+            user-select: none;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            margin: 0;
+            padding: 16px;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #ffffff;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+        .status {
+            border: 1px solid #ffffff;
+            padding: 4px 8px;
+            font-size: 12px;
+            background: #ffffff;
+            color: #000000;
+            font-weight: bold;
+        }
+        .section {
+            border: 1px solid #ffffff;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #ffffff;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        button {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #ffffff;
+            padding: 12px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        button:active, button.active {
+            background: #ffffff;
+            color: #000000;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #ffffff;
+            padding: 10px;
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 8px;
+            user-select: text;
+        }
+        input[type="text"]::placeholder {
+            color: #777777;
+        }
+        .slider-box {
+            margin-top: 10px;
+        }
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 22px;
+            background: #000000;
+            border: 1px solid #ffffff;
+            outline: none;
+            margin: 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 20px;
+            background: #ffffff;
+            cursor: pointer;
+            border: none;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 20px;
+            background: #ffffff;
+            cursor: pointer;
+            border: none;
+        }
+        .rms-bar-wrap {
+            width: 100%;
+            height: 10px;
+            border: 1px solid #ffffff;
+            margin-top: 8px;
+            background: #000000;
+        }
+        .rms-bar {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+            transition: width 0.06s linear;
+        }
+        .upload-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .upload-label {
+            display: block;
+            border: 1px solid #ffffff;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .upload-label:active {
+            background: #ffffff;
+            color: #000000;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        #toast {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LASERIIZGLAZ // DECK</h1>
+        <div class="status" id="conn_status">ONLINE</div>
+    </header>
+
+    <div class="section">
+        <div class="section-title">00 // QUICK PRESETS</div>
+        <div class="grid" style="margin-bottom:0;">
+            <button onclick="applyPreset('normal')">NORMAL</button>
+            <button onclick="applyPreset('rage')">RAGE MODE</button>
+            <button onclick="applyPreset('pinocchio')">PINOCCHIO</button>
+            <button onclick="applyPreset('afk')">AFK // BRB</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">01 // CAMERA &amp; BACKGROUND</div>
+        <div class="grid">
+            <button id="btn_cam" onclick="setVideoMode('camera')">LIVE CAM</button>
+            <button id="btn_freeze" onclick="setVideoMode('frozen')">FREEZE</button>
+            <button id="btn_stub" onclick="setVideoMode('stub')">STUB // BRB</button>
+        </div>
+        <div class="grid">
+            <button id="btn_bg_none" onclick="setBgMode('none')">BG: NONE</button>
+            <button id="btn_bg_blur" onclick="setBgMode('blur')">BG: BLUR</button>
+            <button id="btn_bg_image" onclick="setBgMode('image')">BG: IMAGE</button>
+            <button id="btn_bg_screen" onclick="setBgMode('screen')">BG: SCREEN</button>
+            <button id="btn_screen" onclick="toggleBool('screen_share')">SCREEN OVERLAY</button>
+            <button onclick="runAction('stamp_clone')">STAMP CLONE</button>
+            <button onclick="runAction('clear_clones')">CLEAR CLONES</button>
+        </div>
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>SCREEN OPACITY</span>
+                <span id="lbl_screen_alpha">50%</span>
+            </div>
+            <input type="range" id="sl_screen_alpha" min="0" max="1" step="0.01" value="0.5"
+                   oninput="onSliderPct('screen_alpha', this.value)">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">02 // VISUAL FX &amp; TRIGGERS</div>
+        <div class="grid">
+            <button id="btn_lasers" onclick="toggleBool('lasers')">EYE LASERS</button>
+            <button id="btn_mlg" onclick="toggleBool('mlg_glasses')">MLG GLASSES</button>
+            <button id="btn_nose" onclick="toggleBool('long_nose')">LONG NOSE</button>
+            <button id="btn_censor" onclick="toggleBool('censor')">EYE CENSOR</button>
+            <button id="btn_potato" onclick="toggleBool('potato_mode')">POTATO 45P</button>
+            <button id="btn_scream" onclick="toggleBool('scream_zoom')">SCREAM ZOOM</button>
+            <button onclick="runAction('shake')">SHAKE + FLASH</button>
+            <button onclick="runAction('explosion')">EXPLOSION</button>
+        </div>
+
+        <div class="slider-header" style="margin-top: 12px;">
+            <span>SKIN RECOLOR (GOBLIN / AVATAR)</span>
+        </div>
+        <div class="grid">
+            <button id="btn_skin" onclick="toggleBool('skin_recolor')">SKIN COLOR</button>
+            <button onclick="setSkinColor(60, 1.5)">GOBLIN GREEN</button>
+            <button onclick="setSkinColor(105, 1.6)">AVATAR BLUE</button>
+            <button onclick="setSkinColor(0, 1.7)">HELL RED</button>
+            <button onclick="setSkinColor(22, 1.6)">GOLD / SIMPSON</button>
+            <button onclick="setSkinColor(145, 1.5)">THANOS PURPLE</button>
+        </div>
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>SKIN HUE (COLOR)</span>
+                <span id="lbl_skin_hue">60</span>
+            </div>
+            <input type="range" id="sl_skin_hue" min="0" max="179" step="1" value="60"
+                   oninput="onSlider('skin_hue', this.value, '', 0)">
+        </div>
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>SKIN SATURATION</span>
+                <span id="lbl_skin_sat">1.4x</span>
+            </div>
+            <input type="range" id="sl_skin_sat" min="0.5" max="2.5" step="0.1" value="1.4"
+                   oninput="onSlider('skin_sat', this.value, 'x', 1)">
+        </div>
+
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>LONG NOSE LENGTH</span>
+                <span id="lbl_nose_length">1.0x</span>
+            </div>
+            <input type="range" id="sl_nose_length" min="0.3" max="2.5" step="0.1" value="1.0"
+                   oninput="onSlider('nose_length', this.value, 'x', 1)">
+        </div>
+
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>NOSE WOBBLE (PHYSICS)</span>
+                <span id="lbl_nose_wobble">1.0x</span>
+            </div>
+            <input type="range" id="sl_nose_wobble" min="0.1" max="2.5" step="0.1" value="1.0"
+                   oninput="onSlider('nose_wobble', this.value, 'x', 1)">
+        </div>
+
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>NOSE GRAVITY (DROOP)</span>
+                <span id="lbl_nose_gravity">1.0x</span>
+            </div>
+            <input type="range" id="sl_nose_gravity" min="0.0" max="2.5" step="0.1" value="1.0"
+                   oninput="onSlider('nose_gravity', this.value, 'x', 1)">
+        </div>
+
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>SCREAM ZOOM THRESHOLD</span>
+                <span id="lbl_scream_threshold">0.035</span>
+            </div>
+            <input type="range" id="sl_scream_threshold" min="0.005" max="0.150" step="0.005" value="0.035"
+                   oninput="onSlider('scream_threshold', this.value, '', 3)">
+            <div class="rms-bar-wrap"><div class="rms-bar" id="rms_bar"></div></div>
+        </div>
+        <div class="slider-header" style="margin-top: 12px;">
+            <span>FINGER POLYGON MASK</span>
+        </div>
+        <div class="grid">
+            <button id="btn_poly_none" onclick="setPoly('none')">POLY: OFF</button>
+            <button id="btn_poly_blur" onclick="setPoly('blur')">POLY: BLUR</button>
+            <button id="btn_poly_pixel" onclick="setPoly('pixel')">POLY: PIXEL</button>
+            <button id="btn_poly_invert" onclick="setPoly('invert')">POLY: INVERT</button>
+            <button id="btn_poly_thermal" onclick="setPoly('thermal')">POLY: THERMAL</button>
+            <button id="btn_poly_black" onclick="setPoly('black')">POLY: CENSOR</button>
+        </div>
+    </div>
+    <div class="section">
+        <div class="section-title">03 // RGB COLOR FILTER</div>
+        <div class="grid">
+            <button onclick="setRGB(1.0, 1.0, 1.0)">NORMAL RGB</button>
+            <button onclick="setRGB(1.0, 0.0, 0.0)">ONLY RED</button>
+            <button onclick="setRGB(0.0, 1.0, 0.0)">ONLY GREEN</button>
+            <button onclick="setRGB(0.0, 0.0, 1.0)">ONLY BLUE</button>
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>RED CHANNEL (R)</span><span id="lbl_rgb_r">1.00</span></div>
+            <input type="range" id="sl_rgb_r" min="0" max="2" step="0.05" value="1" oninput="onSlider('rgb_r', this.value, '', 2)">
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>GREEN CHANNEL (G)</span><span id="lbl_rgb_g">1.00</span></div>
+            <input type="range" id="sl_rgb_g" min="0" max="2" step="0.05" value="1" oninput="onSlider('rgb_g', this.value, '', 2)">
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>BLUE CHANNEL (B)</span><span id="lbl_rgb_b">1.00</span></div>
+            <input type="range" id="sl_rgb_b" min="0" max="2" step="0.05" value="1" oninput="onSlider('rgb_b', this.value, '', 2)">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">04 // VOICE MODULATOR</div>
+        <div class="grid">
+            <button id="btn_radio" onclick="toggleBool('radio_effect')">RADIO FX</button>
+            <button id="btn_duck" onclick="toggleBool('auto_ducking')">AUTO DUCKING</button>
+            <button id="btn_hear" onclick="toggleBool('monitor_voice')">HEAR SELF</button>
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>PITCH SHIFT (SEMITONES)</span><span id="lbl_pitch_semitones">0.0</span></div>
+            <input type="range" id="sl_pitch_semitones" min="-12" max="12" step="0.5" value="0" oninput="onSlider('pitch_semitones', this.value, '', 1)">
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>DISTORTION DRIVE (DB)</span><span id="lbl_distortion_db">0.0</span></div>
+            <input type="range" id="sl_distortion_db" min="0" max="35" step="1" value="0" oninput="onSlider('distortion_db', this.value, '', 1)">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">05 // SOUNDPAD</div>
+        <div class="grid" id="sound_grid"></div>
+        <div class="grid">
+            <button id="btn_mon_pad" onclick="toggleBool('monitor_soundpad')">MONITOR PAD</button>
+            <button onclick="runAction('stop_sounds')">STOP ALL SOUNDS</button>
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>SOUNDPAD VOLUME</span><span id="lbl_soundpad_vol">80%</span></div>
+            <input type="range" id="sl_soundpad_vol" min="0" max="1.5" step="0.05" value="0.8" oninput="onSliderPct('soundpad_vol', this.value)">
+        </div>
+        <div class="slider-box">
+            <div class="slider-header"><span>HEADPHONES MONITOR VOL</span><span id="lbl_monitor_vol">60%</span></div>
+            <input type="range" id="sl_monitor_vol" min="0" max="1.5" step="0.05" value="0.6" oninput="onSliderPct('monitor_vol', this.value)">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">05.5 // IMPACT TEXT &amp; NEWS TICKER</div>
+        <input type="text" id="inp_meme_top" placeholder="TOP IMPACT TEXT..." oninput="onText('meme_top', this.value)">
+        <input type="text" id="inp_meme_bottom" placeholder="BOTTOM IMPACT TEXT..." oninput="onText('meme_bottom', this.value)">
+        <div class="grid">
+            <button onclick="clearMemeText()">CLEAR IMPACT TEXT</button>
+            <button id="btn_ticker" onclick="toggleBool('ticker_enabled')">NEWS TICKER</button>
+        </div>
+        <input type="text" id="inp_ticker_text" placeholder="BREAKING NEWS TEXT..." oninput="onText('ticker_text', this.value)">
+        <div class="slider-box">
+            <div class="slider-header">
+                <span>TICKER SPEED</span>
+                <span id="lbl_ticker_speed">4.0</span>
+            </div>
+            <input type="range" id="sl_ticker_speed" min="1" max="15" step="0.5" value="4.0"
+                   oninput="onSlider('ticker_speed', this.value, '', 1)">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">06 // UPLOAD FROM PHONE</div>
+        <div class="upload-row">
+            <label class="upload-label">UPLOAD MLG GLASSES (.PNG WITH ALPHA)<input type="file" accept="image/png" onchange="uploadFile('glasses', this)"></label>
+            <label class="upload-label">UPLOAD SOUND (.WAV / .MP3 / .OGG)<input type="file" accept="audio/*" onchange="uploadFile('sound', this)"></label>
+            <label class="upload-label">UPLOAD BACKGROUND (.JPG / .PNG)<input type="file" accept="image/*" onchange="uploadFile('bg', this)"></label>
+            <label class="upload-label">UPLOAD STUB // BRB (.JPG / .PNG)<input type="file" accept="image/*" onchange="uploadFile('stub', this)"></label>
+            <label class="upload-label">UPLOAD EXPLOSION FOOTAGE (.MP4)<input type="file" accept="video/mp4" onchange="uploadFile('explosion', this)"></label>
+        </div>
+    </div>
+
+    <div id="toast">SAVED</div>
+    <script>
+        let appState = {};
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1800);
+        }
+
+        async function postUpdate(patch) {
+            Object.assign(appState, patch);
+            renderButtons();
+            await fetch('/api/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(patch)
+            });
+        }
+
+        function setVideoMode(mode) { postUpdate({ video_mode: mode }); }
+        function setBgMode(mode) { postUpdate({ bg_mode: mode }); }
+        function toggleBool(key) { postUpdate({ [key]: !appState[key] }); }
+        function setPoly(mode) { postUpdate({ finger_poly_mode: mode }); }
+        function onText(key, val) { postUpdate({ [key]: val }); }
+
+        function clearMemeText() {
+            document.getElementById('inp_meme_top').value = '';
+            document.getElementById('inp_meme_bottom').value = '';
+            postUpdate({ meme_top: '', meme_bottom: '' });
+        }
+
+        function setSkinColor(hue, sat) {
+            document.getElementById('sl_skin_hue').value = hue;
+            document.getElementById('sl_skin_sat').value = sat;
+            document.getElementById('lbl_skin_hue').innerText = hue;
+            document.getElementById('lbl_skin_sat').innerText = sat.toFixed(1) + 'x';
+            postUpdate({ skin_recolor: true, skin_hue: hue, skin_sat: sat });
+        }
+
+        function onSlider(key, val, suffix, digits) {
+            const num = parseFloat(val);
+            document.getElementById('lbl_' + key).innerText = num.toFixed(digits) + suffix;
+            postUpdate({ [key]: num });
+        }
+
+        function onSliderPct(key, val) {
+            const num = parseFloat(val);
+            document.getElementById('lbl_' + key).innerText = Math.round(num * 100) + '%';
+            postUpdate({ [key]: num });
+        }
+
+        function setRGB(r, g, b) {
+            document.getElementById('sl_rgb_r').value = r;
+            document.getElementById('sl_rgb_g').value = g;
+            document.getElementById('sl_rgb_b').value = b;
+            document.getElementById('lbl_rgb_r').innerText = r.toFixed(2);
+            document.getElementById('lbl_rgb_g').innerText = g.toFixed(2);
+            document.getElementById('lbl_rgb_b').innerText = b.toFixed(2);
+            postUpdate({ rgb_r: r, rgb_g: g, rgb_b: b });
+        }
+
+        async function applyPreset(name) {
+            const presets = {
+                normal: {
+                    video_mode: 'camera', bg_mode: 'none', screen_share: false,
+                    lasers: false, mlg_glasses: false, long_nose: false, censor: false,
+                    potato_mode: false, radio_effect: false, pitch_semitones: 0,
+                    distortion_db: 0, rgb_r: 1.0, rgb_g: 1.0, rgb_b: 1.0,
+                    meme_top: '', meme_bottom: '', ticker_enabled: false, skin_recolor: false
+                },
+                rage: {
+                    video_mode: 'camera', lasers: true, potato_mode: true,
+                    radio_effect: true, distortion_db: 28, pitch_semitones: -4,
+                    rgb_r: 1.8, rgb_g: 0.3, rgb_b: 0.3
+                },
+                pinocchio: {
+                    video_mode: 'camera', long_nose: true, nose_length: 2.2,
+                    nose_wobble: 1.8, nose_gravity: 1.2, pitch_semitones: 5.5
+                },
+                afk: {
+                    video_mode: 'stub', screen_share: false, lasers: false
+                }
+            };
+            if (!presets[name]) return;
+            await postUpdate(presets[name]);
+            if (name === 'rage' || name === 'normal') {
+                runAction('shake');
+            }
+            loadState();
+            showToast('PRESET: ' + name.toUpperCase());
+        }
+
+        async function runAction(name) {
+            await fetch('/api/action/' + name, { method: 'POST' });
+            showToast('TRIGGERED: ' + name.toUpperCase());
+        }
+
+        async function playSound(name) {
+            await fetch('/api/play/' + encodeURIComponent(name), { method: 'POST' });
+        }
+
+        async function uploadFile(kind, input) {
+            if (!input.files || !input.files.length) return;
+            const fd = new FormData();
+            fd.append('kind', kind);
+            fd.append('file', input.files.item(0));
+            showToast('UPLOADING...');
+            const res = await fetch('/api/upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            showToast(data.msg || 'SAVED');
+            input.value = '';
+            loadState();
+        }
+
+        function renderButtons() {
+            const setAct = (id, cond) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('active', !!cond);
+            };
+            setAct('btn_cam', appState.video_mode === 'camera');
+            setAct('btn_freeze', appState.video_mode === 'frozen');
+            setAct('btn_stub', appState.video_mode === 'stub');
+
+            setAct('btn_bg_none', appState.bg_mode === 'none');
+            setAct('btn_bg_blur', appState.bg_mode === 'blur');
+            setAct('btn_bg_image', appState.bg_mode === 'image');
+            setAct('btn_bg_screen', appState.bg_mode === 'screen');
+            setAct('btn_screen', appState.screen_share);
+
+            setAct('btn_lasers', appState.lasers);
+            setAct('btn_mlg', appState.mlg_glasses);
+            setAct('btn_nose', appState.long_nose);
+            setAct('btn_censor', appState.censor);
+            setAct('btn_potato', appState.potato_mode);
+            setAct('btn_scream', appState.scream_zoom);
+            setAct('btn_skin', appState.skin_recolor);
+
+            setAct('btn_radio', appState.radio_effect);
+            setAct('btn_duck', appState.auto_ducking);
+            setAct('btn_hear', appState.monitor_voice);
+            setAct('btn_mon_pad', appState.monitor_soundpad);
+            setAct('btn_ticker', appState.ticker_enabled);
+
+            setAct('btn_poly_none', appState.finger_poly_mode === 'none');
+            setAct('btn_poly_blur', appState.finger_poly_mode === 'blur');
+            setAct('btn_poly_pixel', appState.finger_poly_mode === 'pixel');
+            setAct('btn_poly_invert', appState.finger_poly_mode === 'invert');
+            setAct('btn_poly_thermal', appState.finger_poly_mode === 'thermal');
+            setAct('btn_poly_black', appState.finger_poly_mode === 'black');
+        }
+
+        async function loadState() {
+            const res = await fetch('/api/state');
+            appState = await res.json();
+            renderButtons();
+
+            const syncSlider = (key, suffix, digits) => {
+                if (appState[key] !== undefined && document.getElementById('sl_' + key)) {
+                    document.getElementById('sl_' + key).value = appState[key];
+                    document.getElementById('lbl_' + key).innerText = parseFloat(appState[key]).toFixed(digits) + suffix;
+                }
+            };
+            syncSlider('nose_length', 'x', 1);
+            syncSlider('nose_wobble', 'x', 1);
+            syncSlider('nose_gravity', 'x', 1);
+            syncSlider('scream_threshold', '', 3);
+            syncSlider('rgb_r', '', 2);
+            syncSlider('rgb_g', '', 2);
+            syncSlider('rgb_b', '', 2);
+            syncSlider('pitch_semitones', '', 1);
+            syncSlider('distortion_db', '', 1);
+            syncSlider('ticker_speed', '', 1);
+            syncSlider('skin_hue', '', 0);
+            syncSlider('skin_sat', 'x', 1);
+
+            if (appState.screen_alpha !== undefined && document.getElementById('sl_screen_alpha')) {
+                document.getElementById('sl_screen_alpha').value = appState.screen_alpha;
+                document.getElementById('lbl_screen_alpha').innerText = Math.round(appState.screen_alpha * 100) + '%';
+            }
+
+            if (appState.meme_top !== undefined) document.getElementById('inp_meme_top').value = appState.meme_top;
+            if (appState.meme_bottom !== undefined) document.getElementById('inp_meme_bottom').value = appState.meme_bottom;
+            if (appState.ticker_text !== undefined) document.getElementById('inp_ticker_text').value = appState.ticker_text;
+
+            const sg = document.getElementById('sound_grid');
+            sg.innerHTML = '';
+            (appState.sounds || []).forEach(s => {
+                const btn = document.createElement('button');
+                btn.innerText = s;
+                btn.onclick = () => playSound(s);
+                sg.appendChild(btn);
+            });
+        }
+
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/rms');
+                const data = await res.json();
+                const pct = Math.min(100, (data.rms / 0.15) * 100);
+                document.getElementById('rms_bar').style.width = pct + '%';
+            } catch (e) {}
+        }, 80);
+
+        loadState();
+    </script>
+</body>
+</html>
