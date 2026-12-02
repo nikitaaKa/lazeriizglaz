@@ -9,7 +9,7 @@
 Также в программе есть встроенный саундпад
 
 ## Установка
-Саму программу можно установить по [ссылке](https://github.com/nikitaaKa/lazeriizglaz/archive/refs/heads/main.zip)
+Саму программу можно скачать по [ссылке](https://github.com/nikitaaKa/lazeriizglaz/archive/refs/heads/main.zip)
 
 ### 1. Python
 Установите python версии 3.12 ИМЕННО 3.12 ЭТО ВАЖНО в установке выберите добавить в path если не выбрано, и еще пип нужен
